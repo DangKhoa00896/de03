@@ -38,7 +38,7 @@ def index():
     return ("<html><head><meta charset='UTF-8'><title>de03</title></head>"
             "<body style='font-family:sans-serif;max-width:600px;margin:40px auto'>"
             "<h1>de03 - Quan ly User</h1><p>DH52300896 - Truong Hoang Dang Khoa | DB: " + db + "</p>"
-            "<table border='1' cellpadding='6'><tr><th>ID</th><th>Name</th></tr>" + items + "</table>"
+            "<table border='1' cellpadding='6'><tr><th>ID</th><th>Name</th></tr>" + items + "</table><p><a href='/add'>+ Them user</a></p>"
             "</body></html>")
 
 @app.route("/api/users")
@@ -48,3 +48,15 @@ def api_users():
 @app.route("/health")
 def health():
     return {"status": "ok"}
+
+@app.route("/add", methods=["GET", "POST"])
+def add_user():
+    if request.method == "POST" and request.form.get("name"):
+        init_db()
+        conn = get_conn(); cur = conn.cursor()
+        cur.execute("INSERT INTO user (name) VALUES (" + PH + ")", (request.form["name"],))
+        conn.commit(); conn.close()
+        return redirect("/")
+    return ("<html><head><meta charset='UTF-8'></head><body style='font-family:sans-serif;margin:40px'>"
+            "<h2>Them user</h2><form method='post'><input name='name' required> "
+            "<button type='submit'>Them</button></form><a href='/'>Quay lai</a></body></html>")
