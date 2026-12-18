@@ -37,7 +37,7 @@ def index():
     items = "".join("<tr><td>%s</td><td>%s</td><td><a href='/edit/%s'>Sua</a> | <a href='/delete/%s'>Xoa</a></td></tr>" % (u["id"], u["name"], u["id"], u["id"]) for u in get_users())
     return ("<html><head><meta charset='UTF-8'><title>de03</title></head>"
             "<body style='font-family:sans-serif;max-width:600px;margin:40px auto'>"
-            "<h1>de03 - Quan ly User</h1><p>DH52300896 - Truong Hoang Dang Khoa | DB: " + db + "</p>"
+            "<h1>de03 - Quan ly User</h1><p>DH52300896 - Truong Hoang Dang Khoa | Ca 2 | DB: " + db + "</p>"
             "<table border='1' cellpadding='6'><tr><th>ID</th><th>Name</th><th>Thao tac</th></tr>" + items + "</table><p><a href='/add'>+ Them user</a></p>"
             "</body></html>")
 
