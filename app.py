@@ -34,11 +34,11 @@ def get_users():
 @app.route("/")
 def index():
     db = "MySQL" if DB_HOST else "SQLite"
-    items = "".join("<tr><td>%s</td><td>%s</td></tr>" % (u["id"], u["name"]) for u in get_users())
+    items = "".join("<tr><td>%s</td><td>%s</td><td><a href='/edit/%s'>Sua</a> | <a href='/delete/%s'>Xoa</a></td></tr>" % (u["id"], u["name"], u["id"], u["id"]) for u in get_users())
     return ("<html><head><meta charset='UTF-8'><title>de03</title></head>"
             "<body style='font-family:sans-serif;max-width:600px;margin:40px auto'>"
             "<h1>de03 - Quan ly User</h1><p>DH52300896 - Truong Hoang Dang Khoa | DB: " + db + "</p>"
-            "<table border='1' cellpadding='6'><tr><th>ID</th><th>Name</th></tr>" + items + "</table><p><a href='/add'>+ Them user</a></p>"
+            "<table border='1' cellpadding='6'><tr><th>ID</th><th>Name</th><th>Thao tac</th></tr>" + items + "</table><p><a href='/add'>+ Them user</a></p>"
             "</body></html>")
 
 @app.route("/api/users")
@@ -60,3 +60,29 @@ def add_user():
     return ("<html><head><meta charset='UTF-8'></head><body style='font-family:sans-serif;margin:40px'>"
             "<h2>Them user</h2><form method='post'><input name='name' required> "
             "<button type='submit'>Them</button></form><a href='/'>Quay lai</a></body></html>")
+
+@app.route("/delete/<int:uid>")
+def delete_user(uid):
+    init_db()
+    conn = get_conn(); cur = conn.cursor()
+    cur.execute("DELETE FROM user WHERE id = " + PH, (uid,))
+    conn.commit(); conn.close()
+    return redirect("/")
+
+@app.route("/edit/<int:uid>", methods=["GET", "POST"])
+def edit_user(uid):
+    from html import escape
+    init_db()
+    conn = get_conn(); cur = conn.cursor()
+    if request.method == "POST" and request.form.get("name"):
+        cur.execute("UPDATE user SET name = " + PH + " WHERE id = " + PH, (request.form["name"], uid))
+        conn.commit(); conn.close()
+        return redirect("/")
+    cur.execute("SELECT name FROM user WHERE id = " + PH, (uid,))
+    row = cur.fetchone(); conn.close()
+    if not row:
+        return redirect("/")
+    return ("<html><head><meta charset='UTF-8'></head><body style='font-family:sans-serif;margin:40px'>"
+            "<h2>Sua user #" + str(uid) + "</h2><form method='post'>"
+            "<input name='name' required value='" + escape(row[0], quote=True) + "'> "
+            "<button type='submit'>Luu</button></form><a href='/'>Quay lai</a></body></html>")
